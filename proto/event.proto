@@ -1,0 +1,27 @@
+syntax = "proto3"; 
+
+package event;
+
+option go_package = "./proto";
+
+// Service
+service EventService {
+    // Client sends event
+    rpc SendEvent(EventRequest)
+        returns (EventResponse);
+}
+
+// event req created 
+message EventRequest {
+    string event_id = 1;
+    string event_type =2;
+    string user_id =3;
+    int64 clienttimestamp=4;
+    int64 servertimestamp=5;
+}
+
+// response message
+message EventResponse {
+    bool success=1;
+    string message=2;
+}
