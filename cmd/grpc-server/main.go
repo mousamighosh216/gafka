@@ -31,9 +31,13 @@ func (s *server) SendEvent(
 		ServerTimestamp: time.Now(),
 	}
 
-	if err := s.producer.Publish(ctx, evt); err != nil {
-		return nil, err
-	}
+    log.Println("Publishing to Kafka...")
+	err := s.producer.Publish(ctx, evt)
+    if err != nil {
+        log.Printf("Publish failed: %v", err)
+        return nil, err
+    }
+    log.Println("Publish finished..")
 
     return &pb.EventResponse{
         Success: true,

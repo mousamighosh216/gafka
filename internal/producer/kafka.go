@@ -11,7 +11,7 @@ import (
 	"github.com/twmb/franz-go/pkg/kgo"
 )
 
-// Event struct -> JSON -> []byte -> Kafka Record -> Topic
+// Event struct -> JSON -> []byte -> Kafka Record -> consumer
 // data conv to bytes for language independence 
 type KafkaProducer struct {
 	client *kgo.Client

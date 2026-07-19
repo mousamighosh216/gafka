@@ -10,15 +10,16 @@ import (
 )
 
 func main() {
-	client, err := kgo.NewClient(kgo.SeedBrokers("localhost:9092"),kgo.ConsumeTopics("user-events"),)
+	client, err := kgo.NewClient(kgo.SeedBrokers("localhost:9092") ,kgo.ConsumerGroup("audit-group") ,kgo.ConsumeTopics("user-events") ,)
 	if err!=nil {
 		log.Fatal(err)
 	}
 	defer client.Close()
 
 	log.Println("Audit consumer started...")
+	ctx := context.Background()
 	for {
-		fetches := client.PollFetches(context.Background())
+		fetches := client.PollFetches(ctx)
 		if errs := fetches.Errors(); len(errs) > 0 {
 			for _, err := range errs {
 				log.Println(err)
@@ -34,12 +35,12 @@ func main() {
 			}
 
 			log.Printf(
-				"Received Event -> ID:%s Type:%s User:%s ClientTime:%s ServerTime:%s\n",
-				evt.ID,
-				evt.Type,
-				evt.UserID,
-				evt.ClientTimestamp,
-				evt.ServerTimestamp,
+    		"Partition=%d Offset=%d Key=%s EventID=%s User=%s",
+    		record.Partition,
+    		record.Offset,
+    		string(record.Key),
+    		evt.ID,
+    		evt.UserID,
 			)
 		})
 	}
