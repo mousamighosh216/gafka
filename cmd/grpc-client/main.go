@@ -24,7 +24,7 @@ func main() {
 	defer cancel()
 
 	res, err := client.SendEvent(ctx, &pb.EventRequest{
-		EventId: "1",
+		EventId: "2",
 		EventType: "login",
 		UserId: "user-1",
 		Clienttimestamp: time.Now().Unix(),

@@ -5,9 +5,12 @@ import (
 	"log"
 
 	"gafka/internal/event"
+	"gafka/internal/db"
 
 	"github.com/twmb/franz-go/pkg/kgo"
 )
+
+//by default offsets are managed inside audit-group
 
 func main() {
 	client, err := kgo.NewClient(kgo.SeedBrokers("localhost:9092") ,kgo.ConsumerGroup("audit-group") ,kgo.ConsumeTopics("user-events") ,)
@@ -16,8 +19,18 @@ func main() {
 	}
 	defer client.Close()
 
-	log.Println("Audit consumer started...")
 	ctx := context.Background()
+	store, err := db.NewPostgresStore(
+		ctx,
+		"postgres://admin:password@localhost:5432/auditdb",
+	)
+	if err != nil {
+		log.Fatal(err)
+	}
+	defer store.Close(ctx)
+
+	log.Println("Audit consumer started...")
+
 	for {
 		fetches := client.PollFetches(ctx)
 		if errs := fetches.Errors(); len(errs) > 0 {
@@ -34,14 +47,16 @@ func main() {
 				return
 			}
 
-			log.Printf(
-    		"Partition=%d Offset=%d Key=%s EventID=%s User=%s",
-    		record.Partition,
-    		record.Offset,
-    		string(record.Key),
-    		evt.ID,
-    		evt.UserID,
-			)
+			if err := store.InsertAuditLog(ctx, evt); err != nil {
+				log.Println("failed to save audit log:", err)
+				return
+			}
+
+			err := client.CommitRecords(ctx, record)
+			if err != nil {
+    			log.Println("commit failed:", err)
+    			return
+			}
 		})
 	}
 }
