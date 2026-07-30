@@ -32,6 +32,7 @@ func (p *PostgresStore) InsertAuditLog(ctx context.Context, e event.Event,) erro
 		INSERT INTO audit_logs
 		(id,event_type, user_id,client_timestamp,server_timestamp)
 		VALUES($1,$2,$3,$4,$5)
+		ON CONFLICT (id) DO NOTHING;
 		`,
 		e.ID,
 		e.UserID,

@@ -20,11 +20,11 @@ func main() {
 
 	client := pb.NewEventServiceClient(conn)
 	
-	ctx, cancel := context.WithTimeout(context.Background(), time.Second)
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
 	res, err := client.SendEvent(ctx, &pb.EventRequest{
-		EventId: "2",
+		EventId: "6",
 		EventType: "login",
 		UserId: "user-1",
 		Clienttimestamp: time.Now().Unix(),

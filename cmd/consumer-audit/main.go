@@ -43,7 +43,7 @@ func main() {
 			var evt event.Event
 
 			if err := json.Unmarshal(record.Value, &evt); err != nil {
-				log.Println("Failed to unmarshal:", err)
+				log.Println("failed to unmarshal:", err)
 				return
 			}
 
@@ -51,6 +51,9 @@ func main() {
 				log.Println("failed to save audit log:", err)
 				return
 			}
+
+			// adding this commit record here gives us the flixiblity to only commit
+			// records to the offset if data successfully enters db
 
 			err := client.CommitRecords(ctx, record)
 			if err != nil {
