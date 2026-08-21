@@ -19,18 +19,18 @@ func main() {
 	defer conn.Close()
 
 	client := pb.NewEventServiceClient(conn)
-	
+
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
 	res, err := client.SendEvent(ctx, &pb.EventRequest{
-		EventId: "6",
-		EventType: "login",
-		UserId: "user-1",
+		EventId:         "8",
+		EventType:       "login",
+		UserId:          "user-1",
 		Clienttimestamp: time.Now().Unix(),
 	})
-	
-	if err!=nil {
+
+	if err != nil {
 		log.Fatal(err)
 	}
 
